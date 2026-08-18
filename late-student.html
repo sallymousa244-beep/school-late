@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>تسجيل طالبة متأخرة</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="late-container">
+
+    <div class="form-card">
+
+        <h1>📝 تسجيل طالبة متأخرة</h1>
+
+        <p class="subtitle">
+            أدخلي بيانات الطالبة
+        </p>
+
+        <form id="lateForm">
+
+            <label for="className">
+                الصف
+            </label>
+
+           <select id="className" required>
+
+    <option value="">
+        اختاري الصف
+    </option>
+
+    <option value="سابع أ">سابع أ</option>
+    <option value="سابع ب">سابع ب</option>
+    <option value="سابع ج">سابع ج</option>
+
+    <option value="ثامن أ">ثامن أ</option>
+    <option value="ثامن ب">ثامن ب</option>
+    <option value="ثامن ج">ثامن ج</option>
+
+    <option value="تاسع أ">تاسع أ</option>
+    <option value="تاسع ب">تاسع ب</option>
+    <option value="تاسع ج">تاسع ج</option>
+
+    <option value="عاشر أ">عاشر أ</option>
+    <option value="عاشر ب">عاشر ب</option>
+
+    <option value="أول ثانوي أ">أول ثانوي أ</option>
+    <option value="أول ثانوي ب">أول ثانوي ب</option>
+
+    <option value="توجيهي صحي">توجيهي صحي</option>
+    <option value="توجيهي هندسي">توجيهي هندسي</option>
+    <option value="توجيهي لغات">توجيهي لغات</option>
+    <option value="توجيهي أعمال">توجيهي أعمال</option>
+
+    <option value="عاشر IT">عاشر IT</option>
+    <option value="أول ثانوي IT">أول ثانوي IT</option>
+    <option value="توجيهي IT">توجيهي IT</option>
+
+    <option value="عاشر أعمال">عاشر أعمال</option>
+    <option value="أول ثانوي أعمال">أول ثانوي أعمال</option>
+
+    <option value="توجيهي BTEC أعمال">
+        توجيهي BTEC أعمال
+    </option>
+
+</select>
+
+             
+
+
+            <label for="studentName">
+                اسم الطالبة
+            </label>
+
+            <input
+                type="text"
+                id="studentName"
+                placeholder="اكتبي اسم الطالبة"
+                required
+            >
+
+
+            <label for="lateReason">
+                سبب التأخير
+            </label>
+
+            <select id="lateReason">
+
+                <option value="">
+                    اختيار
+                </option>
+
+                <option value="المواصلات">
+                    المواصلات
+                </option>
+
+                <option value="الازدحام">
+                    الازدحام
+                </option>
+
+                <option value="ظرف عائلي">
+                    ظرف عائلي
+                </option>
+
+                <option value="غير معروف">
+                   أسباب أخرى 
+                </option>
+
+            </select>
+
+
+            <label>
+                وقت التسجيل
+            </label>
+
+            <input
+                type="text"
+                id="lateTime"
+                readonly
+            >
+
+
+            <button type="submit">
+                💾 حفظ التأخير
+            </button>
+
+        </form>
+
+
+        <p id="successMessage"></p>
+
+
+        <button
+            class="back-button"
+            onclick="window.location.href='dashboard.html'">
+
+            ← العودة للوحة الرئيسية
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<script src="app.js"></script>
+
+<script>
+
+const timeInput =
+    document.getElementById("lateTime");
+
+
+function updateTime() {
+
+    const now = new Date();
+
+    timeInput.value =
+        now.toLocaleTimeString("ar-JO");
+
+}
+
+updateTime();
+
+
+document
+    .getElementById("lateForm")
+    .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        const className =
+            document.getElementById("className").value;
+
+        const studentName =
+            document.getElementById("studentName").value;
+
+        const lateReason =
+            document.getElementById("lateReason").value;
+
+        const now = new Date();
+
+        const record = {
+
+            studentName: studentName,
+
+            className: className,
+
+            reason: lateReason,
+
+            date: now.toLocaleDateString("ar-JO"),
+
+            time: now.toLocaleTimeString("ar-JO"),
+
+            teacher:
+                localStorage.getItem("username")
+
+        };
+
+
+        // جلب السجلات القديمة
+        let records =
+            JSON.parse(
+                localStorage.getItem("lateRecords")
+            ) || [];
+
+
+        // إضافة السجل الجديد
+        records.push(record);
+
+
+        // حفظ السجلات
+        localStorage.setItem(
+            "lateRecords",
+            JSON.stringify(records)
+        );
+
+
+        document.getElementById(
+            "successMessage"
+        ).textContent =
+            "✅ تم تسجيل التأخير بنجاح";
+
+
+        document.getElementById(
+            "successMessage"
+        ).style.color = "green";
+
+
+        document.getElementById("lateForm").reset();
+
+        updateTime();
+
+    });
+
+</script>
+<script type="module">
+
+import { db } from "./firebase.js";
+
+import {
+    collection,
+    addDoc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+
+const lateForm =
+    document.getElementById("lateForm");
+
+
+lateForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+
+    const studentName =
+        document.getElementById("studentName").value.trim();
+
+
+    const className =
+        document.getElementById("className").value;
+
+
+    const reasonElement =
+    document.getElementById("reason");
+
+const reason =
+    reasonElement
+        ? reasonElement.value.trim()
+        : "";
+
+
+    if (!studentName || !className) {
+
+        alert("اختاري الصف واكتبي اسم الطالبة");
+
+        return;
+    }
+
+
+    try {
+
+        await addDoc(
+            collection(db, "lateRecords"),
+            {
+
+                studentName: studentName,
+
+                className: className,
+
+                reason: reason,
+
+                date: new Date()
+                    .toLocaleDateString("ar-JO"),
+
+                time: new Date()
+                    .toLocaleTimeString("ar-JO"),
+
+                createdAt: serverTimestamp()
+
+            }
+        );
+
+
+        alert("✅ تم تسجيل التأخير بنجاح");
+
+
+        lateForm.reset();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            "❌ حدث خطأ أثناء حفظ البيانات"
+        );
+
+    }
+
+});
+
+</script>
+<script type="module" src="firebase.js"></script>
+</body>
+</html>

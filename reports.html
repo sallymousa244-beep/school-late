@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>تقارير التأخير</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5fb;
+            color: #333;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4f46a5;
+            margin-top: 0;
+        }
+
+        h2 {
+            color: #4f46a5;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            background: #f5f5ff;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 10px;
+            background: #667eea;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #555fd1;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .error {
+            text-align: center;
+            color: red;
+            font-weight: bold;
+        }
+
+        @media (max-width: 700px) {
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <!-- عنوان وفلاتر -->
+
+    <div class="card">
+
+        <h1>
+            📊 تقارير التأخير
+        </h1>
+
+        <div class="filters">
+
+            <div>
+
+                <label>
+                    التاريخ
+                </label>
+
+                <input
+                    type="date"
+                    id="reportDate"
+                >
+
+            </div>
+
+
+            <div>
+
+                <label>
+                    الصف
+                </label>
+
+                <select id="reportClass">
+
+                    <option value="">
+                        كل الصفوف
+                    </option>
+
+                    <option value="سابع أ">سابع أ</option>
+                    <option value="سابع ب">سابع ب</option>
+                    <option value="سابع ج">سابع ج</option>
+
+                    <option value="ثامن أ">ثامن أ</option>
+                    <option value="ثامن ب">ثامن ب</option>
+                    <option value="ثامن ج">ثامن ج</option>
+
+                    <option value="تاسع أ">تاسع أ</option>
+                    <option value="تاسع ب">تاسع ب</option>
+                    <option value="تاسع ج">تاسع ج</option>
+
+                    <option value="عاشر أ">عاشر أ</option>
+                    <option value="عاشر ب">عاشر ب</option>
+
+                    <option value="أول ثانوي أ">
+                        أول ثانوي أ
+                    </option>
+
+                    <option value="أول ثانوي ب">
+                        أول ثانوي ب
+                    </option>
+
+                    <option value="توجيهي صحي">
+                        توجيهي صحي
+                    </option>
+
+                    <option value="توجيهي هندسي">
+                        توجيهي هندسي
+                    </option>
+
+                    <option value="توجيهي لغات">
+                        توجيهي لغات
+                    </option>
+
+                    <option value="توجيهي أعمال">
+                        توجيهي أعمال
+                    </option>
+
+                    <option value="عاشر IT">
+                        عاشر IT
+                    </option>
+
+                    <option value="أول ثانوي IT">
+                        أول ثانوي IT
+                    </option>
+
+                    <option value="توجيهي IT">
+                        توجيهي IT
+                    </option>
+
+                    <option value="عاشر أعمال">
+                        عاشر أعمال
+                    </option>
+
+                    <option value="أول ثانوي أعمال">
+                        أول ثانوي أعمال
+                    </option>
+
+                    <option value="توجيهي BTEC أعمال">
+                        توجيهي BTEC أعمال
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- الإحصائيات -->
+
+    <div class="stats">
+
+        <div class="stat">
+
+            <div
+                class="stat-number"
+                id="totalLate">
+
+                0
+
+            </div>
+
+            <div>
+                إجمالي التأخيرات
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div
+                class="stat-number"
+                id="totalStudents">
+
+                0
+
+            </div>
+
+            <div>
+                عدد الطالبات المتأخرات
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div
+                class="stat-number"
+                id="topClass">
+
+                -
+
+            </div>
+
+            <div>
+                أكثر صف فيه تأخير
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- التقرير -->
+
+    <div class="card">
+
+        <h2>
+            📋 تفاصيل التقرير
+        </h2>
+
+
+        <p
+            id="loadingMessage"
+            class="loading">
+
+            ⏳ جاري تحميل البيانات من Firebase...
+
+        </p>
+
+
+        <p
+            id="errorMessage"
+            class="error"
+            style="display:none;">
+
+        </p>
+
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>#</th>
+                        <th>اسم الطالبة</th>
+                        <th>الصف</th>
+                        <th>التاريخ</th>
+                        <th>الوقت</th>
+                        <th>السبب</th>
+                        <th>المعلمة</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="reportTable"></tbody>
+
+            </table>
+
+        </div>
+
+
+        <p
+            id="noReport"
+            style="text-align:center; display:none;">
+
+            لا توجد بيانات حسب الفلاتر المختارة.
+
+        </p>
+
+
+        <button id="printButton">
+            🖨️ طباعة التقرير
+        </button>
+
+
+        <button id="excelButton">
+            📥 تنزيل Excel
+        </button>
+
+
+        <button id="backButton">
+            ← العودة للوحة الرئيسية
+        </button>
+
+    </div>
+
+</div>
+
+
+<script type="module">
+
+
+import { db } from "./firebase.js";
+
+
+import {
+    collection,
+    getDocs,
+    query,
+    orderBy
+}
+from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+
+
+const dateInput =
+    document.getElementById(
+        "reportDate"
+    );
+
+
+const classSelect =
+    document.getElementById(
+        "reportClass"
+    );
+
+
+const table =
+    document.getElementById(
+        "reportTable"
+    );
+
+
+const noReport =
+    document.getElementById(
+        "noReport"
+    );
+
+
+const loadingMessage =
+    document.getElementById(
+        "loadingMessage"
+    );
+
+
+const errorMessage =
+    document.getElementById(
+        "errorMessage"
+    );
+
+
+let records = [];
+
+
+
+/* تحميل البيانات من Firebase */
+
+async function loadRecords() {
+
+    try {
+
+        loadingMessage.style.display =
+            "block";
+
+        errorMessage.style.display =
+            "none";
+
+
+        const recordsQuery =
+            query(
+
+                collection(
+                    db,
+                    "lateRecords"
+                ),
+
+                orderBy(
+                    "createdAt",
+                    "desc"
+                )
+
+            );
+
+
+        const snapshot =
+            await getDocs(
+                recordsQuery
+            );
+
+
+        records = [];
+
+
+        snapshot.forEach(
+            doc => {
+
+                records.push({
+
+                    id: doc.id,
+
+                    ...doc.data()
+
+                });
+
+            }
+        );
+
+
+        loadingMessage.style.display =
+            "none";
+
+
+        updateReport();
+
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+
+        loadingMessage.style.display =
+            "none";
+
+
+        errorMessage.style.display =
+            "block";
+
+
+        errorMessage.textContent =
+            "❌ حدث خطأ أثناء تحميل البيانات من Firebase";
+
+
+    }
+
+}
+
+
+
+/* فلترة التقرير */
+
+function getFilteredRecords() {
+
+
+    let filtered =
+        [...records];
+
+
+    /* التاريخ */
+
+    if (
+        dateInput.value !== ""
+    ) {
+
+        const selectedDate =
+            new Date(
+                dateInput.value +
+                "T00:00:00"
+            ).toLocaleDateString(
+                "ar-JO"
+            );
+
+
+        filtered =
+            filtered.filter(
+                record =>
+                    record.date ===
+                    selectedDate
+            );
+
+    }
+
+
+    /* الصف */
+
+    if (
+        classSelect.value !== ""
+    ) {
+
+        filtered =
+            filtered.filter(
+                record =>
+                    record.className ===
+                    classSelect.value
+            );
+
+    }
+
+
+    return filtered;
+
+}
+
+
+
+/* تحديث التقرير */
+
+function updateReport() {
+
+
+    const filtered =
+        getFilteredRecords();
+
+
+    /* إجمالي التأخيرات */
+
+    document.getElementById(
+        "totalLate"
+    ).textContent =
+        filtered.length;
+
+
+
+    /* الطالبات المختلفات */
+
+    const uniqueStudents =
+        new Set();
+
+
+    filtered.forEach(
+        record => {
+
+            if (
+                record.studentName
+            ) {
+
+                uniqueStudents.add(
+                    record.studentName
+                );
+
+            }
+
+        }
+    );
+
+
+    document.getElementById(
+        "totalStudents"
+    ).textContent =
+        uniqueStudents.size;
+
+
+
+    /* أكثر صف */
+
+    const classCounts = {};
+
+
+    filtered.forEach(
+        record => {
+
+            const className =
+                record.className ||
+                "غير محدد";
+
+
+            classCounts[className] =
+                (
+                    classCounts[className] ||
+                    0
+                ) + 1;
+
+        }
+    );
+
+
+    let highestClass = "-";
+
+    let highestCount = 0;
+
+
+    Object.keys(
+        classCounts
+    ).forEach(
+        className => {
+
+            if (
+                classCounts[className] >
+                highestCount
+            ) {
+
+                highestCount =
+                    classCounts[className];
+
+                highestClass =
+                    className;
+
+            }
+
+        }
+    );
+
+
+    document.getElementById(
+        "topClass"
+    ).textContent =
+        highestClass;
+
+
+
+    /* الجدول */
+
+    table.innerHTML = "";
+
+
+    if (
+        filtered.length === 0
+    ) {
+
+        noReport.style.display =
+            "block";
+
+        return;
+
+    }
+
+
+    noReport.style.display =
+        "none";
+
+
+    filtered.forEach(
+        (record, index) => {
+
+
+            const row =
+                document.createElement(
+                    "tr"
+                );
+
+
+            row.innerHTML = `
+
+                <td>
+                    ${index + 1}
+                </td>
+
+                <td>
+                    ${record.studentName || "-"}
+                </td>
+
+                <td>
+                    ${record.className || "-"}
+                </td>
+
+                <td>
+                    ${record.date || "-"}
+                </td>
+
+                <td>
+                    ${record.time || "-"}
+                </td>
+
+                <td>
+                    ${record.reason || "-"}
+                </td>
+
+                <td>
+                    ${record.teacher || "-"}
+                </td>
+
+            `;
+
+
+            table.appendChild(row);
+
+        }
+    );
+
+}
+
+
+
+/* تغيير التاريخ */
+
+dateInput.addEventListener(
+    "change",
+    updateReport
+);
+
+
+/* تغيير الصف */
+
+classSelect.addEventListener(
+    "change",
+    updateReport
+);
+
+
+
+/* طباعة */
+
+document
+    .getElementById(
+        "printButton"
+    )
+    .addEventListener(
+        "click",
+        () => {
+
+            window.print();
+
+        }
+    );
+
+
+
+/* Excel */
+
+document
+    .getElementById(
+        "excelButton"
+    )
+    .addEventListener(
+        "click",
+        downloadExcel
+    );
+
+
+
+function downloadExcel() {
+
+
+    const filtered =
+        getFilteredRecords();
+
+
+    if (
+        filtered.length === 0
+    ) {
+
+        alert(
+            "لا توجد بيانات حسب الفلاتر المختارة."
+        );
+
+        return;
+
+    }
+
+
+    const excelData =
+        filtered.map(
+            (record, index) => ({
+
+                "الرقم":
+                    index + 1,
+
+                "اسم الطالبة":
+                    record.studentName || "",
+
+                "الصف":
+                    record.className || "",
+
+                "التاريخ":
+                    record.date || "",
+
+                "الوقت":
+                    record.time || "",
+
+                "سبب التأخير":
+                    record.reason || "",
+
+                "المعلمة":
+                    record.teacher || ""
+
+            })
+        );
+
+
+    const worksheet =
+        XLSX.utils.json_to_sheet(
+            excelData
+        );
+
+
+    const workbook =
+        XLSX.utils.book_new();
+
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "تقرير التأخير"
+    );
+
+
+    XLSX.writeFile(
+        workbook,
+        "تقرير_تأخير_الطالبات.xlsx"
+    );
+
+}
+
+
+
+/* العودة */
+
+document
+    .getElementById(
+        "backButton"
+    )
+    .addEventListener(
+        "click",
+        () => {
+
+            window.location.href =
+                "dashboard.html";
+
+        }
+    );
+
+
+
+/* تشغيل */
+
+loadRecords();
+
+
+</script>
+
+
+</body>
+
+</html>
